@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>NEWTON-TECH DEV - Secure Hacker Toolkit</title>
+<style>
+  /* Base */
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Courier New',monospace}
+  body{background:#0a0a0a;color:#00ff00;line-height:1.6;overflow-x:hidden}
+  a{color:#00ff00}
+  /* Login */
+  #login-screen{position:fixed;inset:0;background:rgba(0,0,0,0.95);display:flex;align-items:center;justify-content:center;z-index:1500}
+  .login-container{background:#000;border:2px solid #00ff00;padding:28px;border-radius:6px;width:92%;max-width:420px;text-align:center}
+  .login-container input{width:100%;padding:10px;margin-top:10px;background:#111;border:1px solid #00ff00;color:#00ff00}
+  .login-container button{width:100%;padding:10px;margin-top:12px;background:#000;border:1px solid #00ff00;color:#00ff00;cursor:pointer}
+  /* Overlay (tap anywhere) */
+  #tap-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.92);display:none;align-items:center;justify-content:center;z-index:2000;cursor:pointer}
+  #tap-overlay .box{border:2px solid #00ff00;padding:24px;border-radius:10px;text-align:center;max-width:420px}
+  #tap-overlay p{color:#aaa;margin-top:12px}
+  #tap-overlay .hint{color:#00ff00;margin-top:10px;font-weight:bold}
+  /* Header / content */
+  header{background:#000;padding:18px;border-bottom:2px solid #00ff00;position:sticky;top:0;z-index:100}
+  .logo{text-align:center;font-size:22px;font-weight:700;text-shadow:0 0 8px #00ff00}
+  nav{display:flex;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  nav a{margin:6px 10px;text-decoration:none;color:#00ff00;padding:6px 10px;border-radius:4px}
+  .container{max-width:1200px;margin:0 auto;padding:20px}
+  section{background:rgba(0,20,0,0.25);border:1px solid #222;padding:18px;border-radius:6px;margin-bottom:28px}
+  .tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:14px}
+  .tool-card{background:rgba(0,30,0,0.45);border:1px solid #00ff00;padding:14px;border-radius:6px;cursor:pointer}
+  .terminal{background:#000;border:2px solid #00ff00;padding:12px;border-radius:6px;height:260px;overflow:auto;font-family:monospace;margin-top:14px}
+  .player-controls{display:flex;gap:10px;margin-top:12px}
+  .player-btn{background:#000;border:1px solid #00ff00;padding:8px 12px;color:#00ff00;cursor:pointer}
+  .progress-bar{width:100%;height:10px;background:#222;border-radius:6px;overflow:hidden;margin-top:12px}
+  .progress{height:100%;background:#00ff00;width:0%}
+  footer{text-align:center;padding:20px;color:#666;border-top:1px solid #222}
+  @media (max-width:768px){.tools-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+</style>
+</head>
+<body>
+
+<!-- Tap overlay (shown when autoplay is blocked). Tapping anywhere will attempt to unmute/play. -->
+<div id="tap-overlay" aria-hidden="true">
+  <div class="box">
+    <h2 style="color:#00ff00">Enable Audio</h2>
+    <p style="color:#aaa">Your browser blocked automatic audio playback. Tap anywhere on the screen to enable sound.</p>
+    <div class="hint">Tap anywhere to continue ▶</div>
+  </div>
+</div>
+
+<!-- Login screen -->
+<div id="login-screen" aria-hidden="false">
+  <div class="login-container">
+    <h2>NEWTON-TECH DEV</h2>
+    <p style="color:#aaa">Secure Access Required — enter password to continue</p>
+    <input id="password-input" type="password" placeholder="Enter Access Password" autocomplete="off" />
+    <button id="accessBtn">Access System</button>
+    <div style="margin-top:14px;color:#888;font-size:13px">
+      <div>For access, contact:</div>
+      <div style="margin-top:6px">WhatsApp: +254740911010</div>
+      <div style="margin-top:6px">Telegram: <a href="http://t.me/newvizdG" target="_blank">@newvizdG</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- Matrix background -->
+<canvas id="matrix" style="position:fixed;inset:0;z-index:-1;opacity:0.12;pointer-events:none"></canvas>
+
+<header>
+  <div class="logo">NEWTON-<span style="color:#ff4444">TECH</span> DEV</div>
+  <nav>
+    <a href="#hack-tools">Hack Tools</a>
+    <a href="#music">Music</a>
+    <a href="#temp-numbers">Temp Numbers</a>
+    <a href="#vcf">VCF Tools</a>
+    <a href="#download">Download</a>
+  </nav>
+</header>
+
+<div class="container">
+  <!-- Hack tools -->
+  <section id="hack-tools">
+    <h3>NEWTON-TECH Hack Tools</h3>
+    <p style="color:#aaa">Simulation tools for demonstration only</p>
+    <div class="tools-grid">
+      <div class="tool-card" onclick="runHackTool('ip-tracker')"><strong>IP Tracker</strong><div style="color:#aaa;font-size:13px">Simulated output</div></div>
+      <div class="tool-card" onclick="runHackTool('wifi-cracker')"><strong>WiFi Cracker</strong><div style="color:#aaa;font-size:13px">Simulated output</div></div>
+      <div class="tool-card" onclick="runHackTool('ddos-attack')"><strong>DDoS Tool</strong><div style="color:#aaa;font-size:13px">Simulated output</div></div>
+    </div>
+    <div class="terminal" id="hack-terminal">
+      <div class="terminal-line"><span style="color:#00ff00">root@newton-tech:~$</span> <span style="color:#fff">Welcome to NEWTON-TECH DEV v2.0</span></div>
+      <div class="terminal-line" style="color:#aaa">Type 'help' for available commands</div>
+    </div>
+  </section>
+
+  <!-- Music -->
+  <section id="music">
+    <h3>NEWTON-TECH Music Player</h3>
+    <p style="color:#aaa">Your cyberpunk track — will play after access is granted</p>
+    <div>
+      <div id="current-track" style="font-weight:bold">Cyber Synth - Neon Dreams</div>
+      <div class="player-controls">
+        <button class="player-btn" onclick="manualPlay()">Play</button>
+        <button class="player-btn" onclick="manualPause()">Pause</button>
+        <button class="player-btn" onclick="manualNext()">Next</button>
+      </div>
+      <div class="progress-bar"><div id="music-progress" class="progress"></div></div>
+    </div>
+  </section>
+
+  <!-- (Other sections could be added here; omitted for brevity) -->
+</div>
+
+<footer>
+  <div>NEWTON-TECH DEV v2.0 — For Educational & Entertainment Purposes Only</div>
+</footer>
+
+<!-- Audio element (your URL) -->
+<audio id="music" src="https://h.uguu.se/QMkNfDjB.mp3" preload="auto" loop playsinline crossorigin="anonymous"></audio>
+
+<script>
+/* ======= Behavior summary =======
+ - User submits password (click on Access button) -> we attempt to play audio.
+ - If the browser blocks the attempt, we show #tap-overlay.
+ - Tapping the overlay (or anywhere mapped) performs a user gesture to unmute/play audio.
+ - We also do a muted play attempt on load to warm audio context (helps on some browsers).
+====================================*/
+
+const correctPassword = "newton2024";
+const accessBtn = document.getElementById('accessBtn');
+const loginScreen = document.getElementById('login-screen');
+const passwordInput = document.getElementById('password-input');
+const music = document.getElementById('music');
+const tapOverlay = document.getElementById('tap-overlay');
+const progressEl = document.getElementById('music-progress');
+const currentTrackEl = document.getElementById('current-track');
+let isPlaying = false;
+let currentTrackIndex = 0;
+const tracks = [{title:'Cyber Synth - Neon Dreams', src:'https://h.uguu.se/QMkNfDjB.mp3'}];
+
+// Try a silent muted play on load to initialize the audio context (some browsers)
+window.addEventListener('load', () => {
+  // Attempt muted play to warm up audio context (this won't make sound)
+  music.muted = true;
+  music.play().catch(()=>{/* ignore */}).finally(()=>{ music.pause(); music.muted = false; });
+});
+
+/* Attempt unlock after password click */
+function onAccessAttempt() {
+  const val = passwordInput.value;
+  if (val !== correctPassword) {
+    alert('Incorrect password');
+    return;
+  }
+
+  // Hide login screen
+  loginScreen.style.display = 'none';
+  addTerminalLine('Authentication successful. Welcome to NEWTON-TECH DEV.');
+
+  // Attempt to play audio immediately (this call is triggered by the button click -> counts as a gesture)
+  music.play().then(() => {
+    isPlaying = true;
+    updateUIForPlay();
+  }).catch(err => {
+    // Autoplay blocked: show tap overlay to request a single explicit user gesture
+    console.warn('Autoplay blocked after login:', err);
+    showTapOverlay();
+  });
+}
+
+/* Show overlay that asks user to tap anywhere to enable audio */
+function showTapOverlay() {
+  tapOverlay.style.display = 'flex';
+  tapOverlay.setAttribute('aria-hidden','false');
+  // If user taps/clicks anywhere on overlay, try to play/unmute
+  const oneTapHandler = async () => {
+    try {
+      // Some browsers require muted then unmute approach; ensure audio context ready
+      await music.play();
+      music.muted = false;
+      isPlaying = true;
+      updateUIForPlay();
+      hideTapOverlay();
+    } catch (err) {
+      // Try unmute + play (some devices require unmute)
+      try {
+        music.muted = true;
+        await music.play();
+        music.muted = false;
+        isPlaying = true;
+        updateUIForPlay();
+        hideTapOverlay();
+      } catch (err2) {
+        console.error('Play after tap failed', err2);
+        alert('Playback failed. Please check device volume or allow sound for this page in your browser settings.');
+        hideTapOverlay();
+      }
+    } finally {
+      // remove listeners
+      tapOverlay.removeEventListener('click', oneTapHandler);
+      document.removeEventListener('touchstart', oneTapHandler);
+    }
+  };
+
+  tapOverlay.addEventListener('click', oneTapHandler);
+  // also accept first touch on the page (for mobile)
+  document.addEventListener('touchstart', oneTapHandler, { once: true, passive: true });
+}
+
+/* Hide overlay */
+function hideTapOverlay() {
+  tapOverlay.style.display = 'none';
+  tapOverlay.setAttribute('aria-hidden','true');
+}
+
+/* Terminal helper */
+function addTerminalLine(text) {
+  const term = document.getElementById('hack-terminal');
+  if (!term) return;
+  const d = document.createElement('div');
+  d.className = 'terminal-line';
+  d.innerHTML = `<span style="color:#00ff00">root@newton-tech:~$</span> <span style="color:#aaa">${escapeHtml(text)}</span>`;
+  term.appendChild(d);
+  term.scrollTop = term.scrollHeight;
+}
+function escapeHtml(s){ if(!s && s !== 0) return ''; return String(s).replace(/[&<>"'`=\/]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','/':'&#x2F;','`':'&#x60;','=':'&#x3D;'}[c])); }
+
+/* Update UI when playing */
+function updateUIForPlay(){
+  currentTrackEl.textContent = tracks[currentTrackIndex].title;
+  // start progress simulation if not already
+  if(isPlaying) simulateProgress();
+}
+
+/* Music control helpers for manual buttons */
+function manualPlay(){ music.play().then(()=>{ isPlaying = true; updateUIForPlay(); }).catch(err=>{ console.warn('Manual play blocked', err); showTapOverlay(); }); }
+function manualPause(){ music.pause(); isPlaying = false; }
+function manualNext(){
+  currentTrackIndex = (currentTrackIndex + 1) % tracks.length;
+  music.src = tracks[currentTrackIndex].src;
+  currentTrackEl.textContent = tracks[currentTrackIndex].title;
+  if(isPlaying) music.play().catch(()=> showTapOverlay());
+}
+
+/* Progress simulation (UI-only) */
+let progressTimer = null;
+function simulateProgress(){
+  if(progressTimer) return;
+  const el = progressEl;
+  el.style.width = '0%';
+  let w = 0;
+  progressTimer = setInterval(()=>{
+    if(!isPlaying){ clearInterval(progressTimer); progressTimer = null; return; }
+    w += 1;
+    if(w>100) w = 0; // loop sim
+    el.style.width = w+'%';
+  }, 120);
+}
+
+/* Access button wiring */
+accessBtn.addEventListener('click', onAccessAttempt);
+passwordInput.addEventListener('keyup', e => { if(e.key === 'Enter') accessBtn.click(); });
+
+/* Small convenience: if user manually touches the page before logging in, warm audio context.
+   This is optional but can improve reliability on iOS/Android. */
+function warmAudioContextOnce(){
+  const handler = () => { music.muted = true; music.play().then(()=>{ music.pause(); music.muted = false; }).catch(()=>{}); document.removeEventListener('touchstart', handler); document.removeEventListener('click', handler); };
+  document.addEventListener('touchstart', handler, { once: true, passive: true });
+  document.addEventListener('click', handler, { once: true, passive: true });
+}
+// call it so the first touch warms the context (doesn't force playback)
+warmAudioContextOnce();
+
+/* Matrix animation */
+(function matrixInit(){
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+  function resize(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; initDrops(); }
+  const fontSize = 14;
+  let columns = 0;
+  let drops = [];
+  function initDrops(){
+    columns = Math.floor(canvas.width / fontSize);
+    drops = Array(columns).fill(1);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%\"'#&_(),.;:?!\\|{}<>[]^~".split('');
+  function draw(){
+    ctx.fillStyle = 'rgba(0,0,0,0.04)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#0F0';
+    ctx.font = fontSize + 'px monospace';
+    for(let i=0;i<drops.length;i++){
+      const text = chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+      if(drops[i]*fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+  setInterval(draw, 35);
+})();
+
+/* Fake hack tool functions (keeps your original behavior) */
+function runHackTool(tool){
+  const map = {
+    'ip-tracker':'IP Tracker','wifi-cracker':'WiFi Cracker','ddos-attack':'DDoS Tool',
+    'keylogger':'Keylogger','ransomware':'Ransomware Builder','sql-injector':'SQL Injector'
+  };
+  addTerminalLine(`Starting ${map[tool] || tool}...`);
+  setTimeout(()=>{
+    addTerminalLine(`Initializing ${map[tool] || tool} module...`);
+    addTerminalLine('Scanning network...');
+    addTerminalLine('Establishing connection...');
+    addTerminalLine(`${map[tool] || tool} operation completed.`);
+  },1000);
+}
+</script>
+</body>
+</html>
